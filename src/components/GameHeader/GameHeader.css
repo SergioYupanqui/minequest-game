@@ -133,25 +133,7 @@
     justify-content: center;
 }
 
-@keyframes bounce {
-    0%, 100% {
-        transform: translateY(0);
-    }
-    50% {
-        transform: translateY(-5px);
-    }
-}
-
-@media (max-width: 768px) {
-    .game-header {
-        flex-direction: column;
-        gap: 15px;
-        padding: 15px;
-    }
-
-    .header-left,
-    .header-center,
-    .ranking-counter {
+.ranking-counter {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -236,4 +218,3 @@
         justify-content: center;
     }
 }
-

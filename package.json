@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "rebuild": "rm -rf dist && npm run build",
+    "rebuild:pnpm": "rm -rf dist && pnpm run build",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0"
   },
   "dependencies": {
