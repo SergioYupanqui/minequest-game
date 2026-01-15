@@ -1,0 +1,243 @@
+.start-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: startScreenFadeIn 0.6s ease-out;
+    background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+}
+
+@keyframes startScreenFadeIn {
+    from {
+        opacity: 0;
+        background-position: 0% 50%;
+    }
+    to {
+        opacity: 1;
+        background-position: 100% 50%;
+    }
+}
+
+.start-container {
+    max-width: 600px;
+    width: 100%;
+    text-align: center;
+    padding: 40px 36px;
+    background: var(--bg-card);
+    border-radius: 4px;
+    box-shadow: 0 1px 3px var(--shadow-sm);
+    border: 1px solid var(--border-medium);
+    animation: containerFadeIn 0.8s ease-out;
+}
+
+@keyframes containerFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.title-image {
+    max-width: 100%;
+    height: auto;
+    margin-bottom: 20px;
+    max-height: 220px;
+    border-radius: 0;
+    border: none;
+}
+
+.logo {
+    max-width: 100%;
+    height: auto;
+    margin-bottom: 28px;
+    max-height: 190px;
+    animation: logoPulse 2s ease-in-out infinite 0.5s;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.logo:hover {
+    transform: scale(1.05);
+}
+
+@keyframes logoPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.02);
+    }
+}
+
+.character-intro {
+    margin: 24px 0;
+    padding: 28px 24px;
+    background: var(--bg-secondary);
+    border-radius: 2px;
+    border: 1px solid var(--border-medium);
+    border-left: 3px solid var(--primary-brown);
+    animation: introFadeIn 0.6s ease-out 0.4s backwards;
+    position: relative;
+    overflow: hidden;
+}
+
+.character-intro::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(118, 79, 67, 0.05),
+        transparent
+    );
+    animation: introShine 3s infinite;
+}
+
+@keyframes introFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes introShine {
+    0% {
+        left: -100%;
+    }
+    100% {
+        left: 100%;
+    }
+}
+
+.character-avatar {
+    margin-bottom: 16px;
+}
+
+.miner-helmet {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.character-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary-brown);
+    margin-bottom: 10px;
+    letter-spacing: -0.3px;
+}
+
+.character-description {
+    font-size: 17px;
+    line-height: 1.8;
+    color: var(--text-medium);
+    font-weight: 400;
+}
+
+.btn {
+    padding: 15px 30px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.btn-primary {
+    background: var(--primary-brown);
+    color: #FFFFFF;
+    box-shadow: none;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    padding: 14px 40px;
+    border-radius: 2px;
+    font-size: 15px;
+    margin-top: 12px;
+    border: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    animation: buttonFadeIn 0.6s ease-out 0.6s backwards;
+}
+
+.btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.6s ease, height 0.6s ease;
+}
+
+.btn-primary:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.btn-primary:hover {
+    background: var(--secondary-brown);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--shadow-md);
+}
+
+.btn-primary:active {
+    background: var(--dark-brown);
+    transform: translateY(0);
+    box-shadow: 0 2px 6px var(--shadow-sm);
+}
+
+@keyframes buttonFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 480px) {
+    .start-container {
+        margin-top: 20px;
+        padding: 20px 15px;
+    }
+
+    .logo {
+        max-height: 100px;
+    }
+
+    .miner-helmet {
+        font-size: 60px;
+    }
+
+    .character-name {
+        font-size: 24px;
+    }
+
+    .character-description {
+        font-size: 16px;
+    }
+}
+

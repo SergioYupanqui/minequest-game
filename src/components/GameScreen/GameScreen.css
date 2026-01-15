@@ -1,0 +1,138 @@
+.game-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    animation: screenFadeIn 0.4s ease-out;
+}
+
+@keyframes screenFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.game-main {
+    flex: 1;
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 32px 28px;
+    background: var(--bg-card);
+    margin-top: 16px;
+    border-radius: 2px;
+    box-shadow: 0 1px 3px var(--shadow-sm);
+    border: 1px solid var(--border-medium);
+}
+
+.completion-message {
+    max-width: 600px;
+    margin: 60px auto;
+    padding: 40px 36px;
+    text-align: center;
+    background: var(--bg-card);
+    border-radius: 2px;
+    box-shadow: 0 1px 3px var(--shadow-sm);
+    border: 1px solid var(--border-medium);
+}
+
+.completion-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+.celebration-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 16px;
+    animation: celebrationBounce 1s ease-out, celebrationRotate 2s ease-in-out 1s infinite;
+}
+
+@keyframes celebrationBounce {
+    0% {
+        transform: scale(0) rotate(0deg);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.2) rotate(180deg);
+    }
+    100% {
+        transform: scale(1) rotate(360deg);
+        opacity: 1;
+    }
+}
+
+@keyframes celebrationRotate {
+    0%, 100% {
+        transform: rotate(0deg) scale(1);
+    }
+    25% {
+        transform: rotate(-10deg) scale(1.05);
+    }
+    75% {
+        transform: rotate(10deg) scale(1.05);
+    }
+}
+
+.completion-message h2 {
+    color: var(--primary-brown);
+    margin-bottom: 16px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.completion-message p {
+    font-size: 15px;
+    margin-bottom: 24px;
+    color: var(--text-medium);
+    line-height: 1.7;
+}
+
+.dimes-summary {
+    background: var(--bg-secondary);
+    padding: 24px;
+    border-radius: 2px;
+    margin-bottom: 28px;
+    border: 1px solid var(--border-medium);
+    border-left: 3px solid var(--dark-gold);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--dark-gold);
+    box-shadow: none;
+}
+
+.completion-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+@keyframes bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+@media (max-width: 768px) {
+    .game-main {
+        padding: 20px 15px;
+        margin-top: 15px;
+    }
+
+    .completion-message {
+        margin: 50px 20px;
+        padding: 30px 20px;
+    }
+}
+
