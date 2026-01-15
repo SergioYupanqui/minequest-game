@@ -1,6 +1,10 @@
 # Dependencies
 node_modules/
-package-lock.json
+
+# Lock files - NECESARIOS para GitHub Actions
+# Descomenta la línea del que NO uses:
+# package-lock.json  # Si usas npm, mantén esto comentado para commitear package-lock.json
+# pnpm-lock.yaml     # Si usas pnpm, mantén esto comentado para commitear pnpm-lock.yaml
 
 # Production build
 dist/
