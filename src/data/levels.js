@@ -12,6 +12,7 @@ export const levels = [
       ]
     },
     challenge: {
+      type: 'multiple-choice',
       question: "¿Cuánto ayuda la minería legal al Perú?",
       options: [
         { text: "5%", correct: false },
@@ -36,6 +37,7 @@ export const levels = [
       ]
     },
     challenge: {
+      type: 'multiple-choice',
       question: "¿Qué es el Canon Minero?",
       options: [
         { text: "Un impuesto que pagan las empresas mineras al Estado", correct: true },
@@ -121,6 +123,7 @@ export const levels = [
       ]
     },
     challenge: {
+      type: 'multiple-choice',
       question: "¿Qué es la licencia social?",
       options: [
         { text: "Un documento del gobierno", correct: false },
@@ -166,6 +169,7 @@ export const levels = [
       ]
     },
     challenge: {
+      type: 'multiple-choice',
       question: "¿Cómo ayuda la tecnología en la minería moderna?",
       options: [
         { text: "Hace la minería más peligrosa", correct: false },
@@ -190,6 +194,7 @@ export const levels = [
       ]
     },
     challenge: {
+      type: 'multiple-choice',
       question: "¿Qué se necesita para un futuro minero exitoso en Perú?",
       options: [
         { text: "Solo extraer más minerales", correct: false },
