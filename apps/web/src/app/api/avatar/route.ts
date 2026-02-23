@@ -66,9 +66,8 @@ export async function POST(request: Request) {
     prompt,
     // Smaller output reduces payload; still looks good for profile avatars.
     size: "512x512",
-    output_format: "png",
-    background: "opaque",
-    input_fidelity: "high"
+    // Keep args minimal for compatibility across API revisions.
+    response_format: "b64_json"
   } as const;
 
   try {

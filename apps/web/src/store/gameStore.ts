@@ -46,12 +46,20 @@ export type GameConfig = {
   }>;
 };
 
+export type AvatarGenState =
+  | { status: "idle" }
+  | { status: "generating" }
+  | { status: "ready"; avatarImageUrl: string }
+  | { status: "error"; message: string };
+
 type GameState = {
   config: GameConfig | null;
   user: User | null;
+  avatarGen: AvatarGenState;
   setConfig: (cfg: GameConfig) => void;
   setUser: (user: User | null) => void;
   patchUser: (patch: Partial<User>) => void;
+  setAvatarGen: (next: AvatarGenState) => void;
   reset: () => void;
 };
 
@@ -60,10 +68,12 @@ export const useGameStore = create<GameState>()(
     (set) => ({
       config: null,
       user: null,
+      avatarGen: { status: "idle" },
       setConfig: (cfg) => set({ config: cfg }),
       setUser: (user) => set({ user }),
       patchUser: (patch) => set((s) => (s.user ? { user: { ...s.user, ...patch } } : s)),
-      reset: () => set({ config: null, user: null })
+      setAvatarGen: (next) => set({ avatarGen: next }),
+      reset: () => set({ config: null, user: null, avatarGen: { status: "idle" } })
     }),
     {
       name: "minequest-ancash-mvp"

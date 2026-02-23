@@ -21,6 +21,7 @@ export default function RegisterPage() {
   const config = useGameStore((s) => s.config);
   const setUser = useGameStore((s) => s.setUser);
   const patchUser = useGameStore((s) => s.patchUser);
+  const setAvatarGen = useGameStore((s) => s.setAvatarGen);
 
   const [name, setName] = useState("");
   const [age, setAge] = useState<number>(14);
@@ -58,12 +59,13 @@ export default function RegisterPage() {
 
       // Generate the OpenAI avatar in the background; don't block gameplay.
       void (async () => {
+        setAvatarGen({ status: "generating" });
         try {
           const out = await generateAvatarWithOpenAI({ photoBlob: photo, name });
           patchUser({ avatarImageUrl: out.avatarImageUrl });
+          setAvatarGen({ status: "ready", avatarImageUrl: out.avatarImageUrl });
         } catch (e) {
-          // Silent: user can keep playing with placeholder avatar.
-          console.warn(e);
+          setAvatarGen({ status: "error", message: e instanceof Error ? e.message : "No se pudo generar el avatar." });
         }
       })();
     } catch (e) {
