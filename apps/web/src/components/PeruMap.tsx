@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useGameStore } from "@/store/gameStore";
 
@@ -11,6 +11,12 @@ export function PeruMap(props: { onSelectAncash: () => void }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const pinchRef = useRef<{
+    startDist: number;
+    startScale: number;
+    startOffset: { x: number; y: number };
+  } | null>(null);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -64,11 +70,11 @@ export function PeruMap(props: { onSelectAncash: () => void }) {
     return { x, y, width, height };
   }, [svgViewBox]);
 
-  function clampScale(next: number) {
+  const clampScale = useCallback((next: number) => {
     return Math.min(3, Math.max(1, Number(next.toFixed(2))));
-  }
+  }, []);
 
-  function zoomBy(factor: number, anchor?: { clientX: number; clientY: number }) {
+  const zoomBy = useCallback((factor: number, anchor?: { clientX: number; clientY: number }) => {
     const nextScale = clampScale(scale * factor);
     if (!wrapRef.current || nextScale === scale) {
       setScale(nextScale);
@@ -88,6 +94,25 @@ export function PeruMap(props: { onSelectAncash: () => void }) {
       y: (o.y - viewY) * k + viewY
     }));
     setScale(nextScale);
+  }, [clampScale, scale, viewNums.height, viewNums.width]);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      // Desktop zoom; avoid the passive preventDefault warning.
+      e.preventDefault();
+      const factor = e.deltaY > 0 ? 1 / 1.08 : 1.08;
+      zoomBy(factor, { clientX: e.clientX, clientY: e.clientY });
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel as EventListener);
+  }, [zoomBy]);
+
+  function distance(a: { x: number; y: number }, b: { x: number; y: number }) {
+    const dx = a.x - b.x;
+    const dy = a.y - b.y;
+    return Math.hypot(dx, dy);
   }
 
   function resetView() {
@@ -145,16 +170,31 @@ export function PeruMap(props: { onSelectAncash: () => void }) {
             ref={wrapRef}
             className="relative h-[460px] overflow-hidden overscroll-contain rounded-3xl border border-mine-sand/60 bg-gradient-to-br from-mine-parchment via-white to-brand-100"
             style={{ touchAction: "none" }}
-            onWheel={(e) => {
-              e.preventDefault();
-              const factor = e.deltaY > 0 ? 1 / 1.08 : 1.08;
-              zoomBy(factor, { clientX: e.clientX, clientY: e.clientY });
-            }}
             onPointerDown={(e) => {
-              const t = e.target as Element | null;
-              // Don't start a pan gesture when the user is trying to click a region.
-              if (t?.closest?.("[data-interactive='region']")) return;
               (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
+              pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+              const t = e.target as Element | null;
+              const isRegion = Boolean(t?.closest?.("[data-interactive='region']"));
+              const pointerCount = pointersRef.current.size;
+
+              if (pointerCount === 2) {
+                const pts = Array.from(pointersRef.current.values());
+                pinchRef.current = {
+                  startDist: distance(pts[0], pts[1]),
+                  startScale: scale,
+                  startOffset: offset
+                };
+                dragRef.current = null;
+                return;
+              }
+
+              // Start panning only when the user is not trying to click a region.
+              if (isRegion) {
+                dragRef.current = null;
+                return;
+              }
+
               dragRef.current = {
                 pointerId: e.pointerId,
                 startX: e.clientX,
@@ -166,7 +206,35 @@ export function PeruMap(props: { onSelectAncash: () => void }) {
             onPointerMove={(e) => {
               const d = dragRef.current;
               const el = wrapRef.current;
-              if (!d || !el || d.pointerId !== e.pointerId) return;
+              if (!el) return;
+
+              if (pointersRef.current.has(e.pointerId)) {
+                pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+              }
+
+              if (pointersRef.current.size >= 2 && pinchRef.current) {
+                const pts = Array.from(pointersRef.current.values()).slice(0, 2);
+                const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+                const distNow = distance(pts[0], pts[1]);
+                const start = pinchRef.current;
+                const nextScale = clampScale(start.startScale * (distNow / Math.max(1, start.startDist)));
+                if (nextScale === start.startScale) return;
+
+                const rect = el.getBoundingClientRect();
+                const ax = mid.x - rect.left;
+                const ay = mid.y - rect.top;
+                const viewX = (ax / rect.width) * viewNums.width;
+                const viewY = (ay / rect.height) * viewNums.height;
+                const k = nextScale / start.startScale;
+                setOffset({
+                  x: (start.startOffset.x - viewX) * k + viewX,
+                  y: (start.startOffset.y - viewY) * k + viewY
+                });
+                setScale(nextScale);
+                return;
+              }
+
+              if (!d || d.pointerId !== e.pointerId) return;
               const rect = el.getBoundingClientRect();
               const dx = ((e.clientX - d.startX) / rect.width) * viewNums.width;
               const dy = ((e.clientY - d.startY) / rect.height) * viewNums.height;
@@ -175,6 +243,14 @@ export function PeruMap(props: { onSelectAncash: () => void }) {
             onPointerUp={(e) => {
               const d = dragRef.current;
               if (d && d.pointerId === e.pointerId) dragRef.current = null;
+              pointersRef.current.delete(e.pointerId);
+              if (pointersRef.current.size < 2) pinchRef.current = null;
+            }}
+            onPointerCancel={(e) => {
+              const d = dragRef.current;
+              if (d && d.pointerId === e.pointerId) dragRef.current = null;
+              pointersRef.current.delete(e.pointerId);
+              if (pointersRef.current.size < 2) pinchRef.current = null;
             }}
           >
             {regions.length === 0 ? (
@@ -211,10 +287,6 @@ export function PeruMap(props: { onSelectAncash: () => void }) {
                       data-interactive="region"
                       onMouseEnter={() => setHovered({ id: r.id, name: r.name })}
                       onMouseLeave={() => setHovered((h) => (h?.id === r.id ? null : h))}
-                      onPointerDown={(e) => {
-                        // Prevent wrapper pan/drag capture from stealing the click on touch devices.
-                        e.stopPropagation();
-                      }}
                       onClick={() => {
                         if (r.id.toUpperCase() === ancashId) return props.onSelectAncash();
                         setNotice("Para este MVP solo está habilitado Áncash.");
@@ -249,7 +321,7 @@ export function PeruMap(props: { onSelectAncash: () => void }) {
             </svg>
 
             <div className="pointer-events-none absolute bottom-3 left-3 rounded-2xl bg-white/70 px-3 py-2 text-xs font-semibold text-mine-ink ring-1 ring-mine-sand/60 backdrop-blur">
-              Arrastra para mover • rueda para zoom • clic en Áncash para continuar
+              Arrastra para mover • pellizca para zoom • clic/tap en Áncash para continuar
             </div>
           </div>
         </div>

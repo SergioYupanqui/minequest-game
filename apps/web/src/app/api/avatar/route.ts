@@ -2,6 +2,7 @@ export const runtime = "nodejs";
 
 import OpenAI from "openai";
 import { toFile } from "openai/uploads";
+import sharp from "sharp";
 
 type ImagesB64Response = {
   data?: Array<{ b64_json?: string; b64?: string }>;
@@ -51,9 +52,28 @@ export async function POST(request: Request) {
   }
 
   const client = new OpenAI({ apiKey });
-  const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
   const inputBuffer = Buffer.from(await photo.arrayBuffer());
-  const input = await toFile(inputBuffer, `photo.${ext}`, { type: mime });
+  // DALL·E 2 edits typically require a square PNG (<4MB). We normalize on the server.
+  async function toSquarePng(maxSize: number) {
+    return await sharp(inputBuffer)
+      .rotate()
+      .resize(maxSize, maxSize, { fit: "cover" })
+      .png()
+      .toBuffer();
+  }
+
+  let pngBuffer = await toSquarePng(1024);
+  if (pngBuffer.byteLength > 3_900_000) pngBuffer = await toSquarePng(768);
+  if (pngBuffer.byteLength > 3_900_000) pngBuffer = await toSquarePng(512);
+
+  if (pngBuffer.byteLength > 3_900_000) {
+    return new Response("La imagen sigue siendo muy grande para generar el avatar. Prueba con otra foto.", {
+      status: 413,
+      headers: { "content-type": "text/plain; charset=utf-8" }
+    });
+  }
+
+  const input = await toFile(pngBuffer, "photo.png", { type: "image/png" });
 
   const prompt =
     "Turn this person into a cute 2D cartoon video game avatar (kid-friendly). " +
@@ -62,7 +82,7 @@ export async function POST(request: Request) {
 
   const imagesApi = (client as unknown as { images: { edit: (args: unknown) => Promise<unknown> } }).images;
   const requestArgs = {
-    model: "gpt-image-1",
+    model: "dall-e-2",
     prompt,
     // Smaller output reduces payload; still looks good for profile avatars.
     size: "512x512",
@@ -84,8 +104,13 @@ export async function POST(request: Request) {
 
     return Response.json({ ok: true, avatarImageUrl: avatarDataUrl, alt: displayName });
   } catch (e) {
-    return new Response(e instanceof Error ? e.message : "No se pudo generar el avatar con OpenAI.", {
-      status: 502,
+    const anyErr = e as unknown as { status?: number; message?: string; error?: { message?: string } };
+    const status = typeof anyErr?.status === "number" ? anyErr.status : 502;
+    const msg =
+      anyErr?.error?.message ??
+      (e instanceof Error ? e.message : "No se pudo generar el avatar con OpenAI.");
+    return new Response(msg, {
+      status,
       headers: { "content-type": "text/plain; charset=utf-8" }
     });
   }
