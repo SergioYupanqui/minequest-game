@@ -16,6 +16,38 @@ function normalizeRegion(input: string) {
     .replace(/[\u0300-\u036f]/g, "");
 }
 
+async function compressPhotoForAvatar(input: Blob, opts?: { maxDimPx?: number; quality?: number }) {
+  const maxDimPx = opts?.maxDimPx ?? 768;
+  const quality = opts?.quality ?? 0.78;
+
+  // If it's already small, keep it.
+  if (input.size <= 900_000) return input;
+
+  const bmp = await createImageBitmap(input);
+  try {
+    const scale = Math.min(1, maxDimPx / Math.max(bmp.width, bmp.height));
+    const w = Math.max(1, Math.round(bmp.width * scale));
+    const h = Math.max(1, Math.round(bmp.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return input;
+    ctx.drawImage(bmp, 0, 0, w, h);
+
+    const out = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (b) => (b ? resolve(b) : reject(new Error("No se pudo comprimir la imagen."))),
+        "image/jpeg",
+        quality
+      );
+    });
+    return out;
+  } finally {
+    bmp.close();
+  }
+}
+
 export default function RegisterPage() {
   const router = useRouter();
   const config = useGameStore((s) => s.config);
@@ -61,7 +93,12 @@ export default function RegisterPage() {
       void (async () => {
         setAvatarGen({ status: "generating" });
         try {
-          const out = await generateAvatarWithOpenAI({ photoBlob: photo, name });
+          const optimized = await compressPhotoForAvatar(photo);
+          // Vercel Functions have strict payload limits; keep it comfortably under ~4MB.
+          if (optimized.size > 3_800_000) {
+            throw new Error("La foto es muy pesada. Usa una imagen más ligera o con menor resolución.");
+          }
+          const out = await generateAvatarWithOpenAI({ photoBlob: optimized, name });
           patchUser({ avatarImageUrl: out.avatarImageUrl });
           setAvatarGen({ status: "ready", avatarImageUrl: out.avatarImageUrl });
         } catch (e) {
