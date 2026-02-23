@@ -91,12 +91,7 @@ export async function POST(request: Request) {
   } as const;
 
   try {
-    let resUnknown: unknown;
-    try {
-      resUnknown = await imagesApi.edit({ ...requestArgs, image: input });
-    } catch {
-      resUnknown = await imagesApi.edit({ ...requestArgs, image: [input] });
-    }
+    const resUnknown: unknown = await imagesApi.edit({ ...requestArgs, image: input });
 
     const b64 = extractBase64(resUnknown);
     const avatarDataUrl = `data:image/png;base64,${b64}`;
