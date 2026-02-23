@@ -1,29 +1,13 @@
 {
-  "name": "minequest",
-  "version": "1.0.0",
-  "type": "module",
-  "description": "Minequest - Plataforma gamificada educativa sobre minería legal en Perú",
+  "name": "minequest-ancash-mvp",
+  "private": true,
+  "packageManager": "pnpm@10.22.0",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "rebuild": "rm -rf dist && npm run build",
-    "rebuild:pnpm": "rm -rf dist && pnpm run build",
-    "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0"
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "start": "pnpm --filter web start",
+    "lint": "pnpm --filter web lint"
   },
-  "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
-  },
-  "devDependencies": {
-    "@types/react": "^18.2.43",
-    "@types/react-dom": "^18.2.17",
-    "@vitejs/plugin-react": "^4.2.1",
-    "eslint": "^8.55.0",
-    "eslint-plugin-react": "^7.33.2",
-    "eslint-plugin-react-hooks": "^4.6.0",
-    "eslint-plugin-react-refresh": "^0.4.5",
-    "vite": "^5.0.8"
-  }
+  "devDependencies": {}
 }
 

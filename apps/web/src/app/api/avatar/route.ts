@@ -1,0 +1,94 @@
+export const runtime = "nodejs";
+
+import OpenAI from "openai";
+import { toFile } from "openai/uploads";
+
+type ImagesB64Response = {
+  data?: Array<{ b64_json?: string; b64?: string }>;
+};
+
+function normalizeImageMime(input: string | undefined) {
+  const mime = (input ?? "").toLowerCase().trim();
+  if (mime === "image/jpg") return "image/jpeg";
+  if (mime === "image/jpeg" || mime === "image/png" || mime === "image/webp") return mime;
+  return null;
+}
+
+function extractBase64(resUnknown: unknown) {
+  const res = resUnknown as ImagesB64Response;
+  const item = res.data?.[0] ?? null;
+  const b64 = item?.b64_json ?? item?.b64 ?? null;
+  if (!b64 || typeof b64 !== "string") throw new Error("Unexpected OpenAI image response");
+  return b64;
+}
+
+export async function POST(request: Request) {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) {
+    return new Response("OPENAI_API_KEY no está configurada en Vercel.", {
+      status: 400,
+      headers: { "content-type": "text/plain; charset=utf-8" }
+    });
+  }
+
+  const form = await request.formData();
+  const photo = form.get("photo");
+  const name = String(form.get("name") ?? "").trim();
+
+  if (!(photo instanceof File)) {
+    return new Response("Falta el archivo 'photo'.", {
+      status: 400,
+      headers: { "content-type": "text/plain; charset=utf-8" }
+    });
+  }
+
+  const mime = normalizeImageMime(photo.type);
+  if (!mime) {
+    return new Response("Formato no soportado. Usa JPG, PNG o WEBP.", {
+      status: 400,
+      headers: { "content-type": "text/plain; charset=utf-8" }
+    });
+  }
+
+  const client = new OpenAI({ apiKey });
+  const ext = mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
+  const inputBuffer = Buffer.from(await photo.arrayBuffer());
+  const input = await toFile(inputBuffer, `photo.${ext}`, { type: mime });
+
+  const prompt =
+    "Turn this person into a cute 2D cartoon video game avatar (kid-friendly). " +
+    "Keep facial features recognizable, clean outlines, bright colors, soft shading, and a friendly smile. " +
+    "Simple background. Sticker-like composition centered on the face and shoulders.";
+
+  const imagesApi = (client as unknown as { images: { edit: (args: unknown) => Promise<unknown> } }).images;
+  const requestArgs = {
+    model: "gpt-image-1",
+    prompt,
+    // Smaller output reduces payload; still looks good for profile avatars.
+    size: "512x512",
+    output_format: "png",
+    background: "opaque",
+    input_fidelity: "high"
+  } as const;
+
+  try {
+    let resUnknown: unknown;
+    try {
+      resUnknown = await imagesApi.edit({ ...requestArgs, image: input });
+    } catch {
+      resUnknown = await imagesApi.edit({ ...requestArgs, image: [input] });
+    }
+
+    const b64 = extractBase64(resUnknown);
+    const avatarDataUrl = `data:image/png;base64,${b64}`;
+    const displayName = name ? `Avatar de ${name}` : "Avatar";
+
+    return Response.json({ ok: true, avatarImageUrl: avatarDataUrl, alt: displayName });
+  } catch (e) {
+    return new Response(e instanceof Error ? e.message : "No se pudo generar el avatar con OpenAI.", {
+      status: 502,
+      headers: { "content-type": "text/plain; charset=utf-8" }
+    });
+  }
+}
+
