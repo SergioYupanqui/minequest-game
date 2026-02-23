@@ -1,6 +1,7 @@
 {
   "installCommand": "pnpm --filter web install",
   "buildCommand": "pnpm --filter web build",
-  "devCommand": "pnpm --filter web dev"
+  "devCommand": "pnpm --filter web dev",
+  "outputDirectory": "apps/web/.next"
 }
 
