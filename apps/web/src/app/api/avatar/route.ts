@@ -58,6 +58,8 @@ export async function POST(request: Request) {
     return await sharp(inputBuffer)
       .rotate()
       .resize(maxSize, maxSize, { fit: "cover" })
+      // Edits requires an alpha channel (RGBA/LA/L); JPG-derived images are RGB.
+      .ensureAlpha()
       .png()
       .toBuffer();
   }
@@ -74,6 +76,20 @@ export async function POST(request: Request) {
   }
 
   const input = await toFile(pngBuffer, "photo.png", { type: "image/png" });
+  const meta = await sharp(pngBuffer).metadata();
+  const maskW = meta.width ?? 512;
+  const maskH = meta.height ?? 512;
+  const maskBuffer = await sharp({
+    create: {
+      width: maskW,
+      height: maskH,
+      channels: 4,
+      background: { r: 0, g: 0, b: 0, alpha: 0 }
+    }
+  })
+    .png()
+    .toBuffer();
+  const mask = await toFile(maskBuffer, "mask.png", { type: "image/png" });
 
   const prompt =
     "Turn this person into a cute 2D cartoon video game avatar (kid-friendly). " +
@@ -91,7 +107,7 @@ export async function POST(request: Request) {
   } as const;
 
   try {
-    const resUnknown: unknown = await imagesApi.edit({ ...requestArgs, image: input });
+    const resUnknown: unknown = await imagesApi.edit({ ...requestArgs, image: input, mask });
 
     const b64 = extractBase64(resUnknown);
     const avatarDataUrl = `data:image/png;base64,${b64}`;
