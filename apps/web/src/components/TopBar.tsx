@@ -7,23 +7,16 @@ import { useGameStore } from "@/store/gameStore";
 import { absoluteUploadUrl, refreshAvatar } from "@/lib/api";
 import clsx from "clsx";
 import logo from "../../logo-game.png";
-import { Modal } from "@/components/Modal";
 import { LinkButton } from "@/components/ui";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export function TopBar() {
   const router = useRouter();
   const user = useGameStore((s) => s.user);
   const reset = useGameStore((s) => s.reset);
   const patchUser = useGameStore((s) => s.patchUser);
-  const avatarGen = useGameStore((s) => s.avatarGen);
-  const setAvatarGen = useGameStore((s) => s.setAvatarGen);
   const [refreshing, setRefreshing] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (avatarGen.status === "error") setAvatarError(avatarGen.message);
-  }, [avatarGen]);
 
   function clearLocalSession(userId: string | null) {
     try {
@@ -88,11 +81,6 @@ export function TopBar() {
                     src={absoluteUploadUrl(user.avatarImageUrl)}
                     className="h-11 w-11 rounded-2xl border border-mine-sand/60 object-cover shadow-card ring-1 ring-white/30"
                   />
-                  {avatarGen.status === "generating" ? (
-                    <div className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-white/80 ring-1 ring-mine-sand/60 backdrop-blur">
-                      <div className="h-3 w-3 animate-spin rounded-full border-2 border-mine-sky/70 border-t-transparent" />
-                    </div>
-                  ) : null}
                 </div>
               </div>
 
@@ -148,34 +136,6 @@ export function TopBar() {
             {avatarError}
           </div>
         </div>
-      ) : null}
-
-      {avatarGen.status === "ready" ? (
-        <Modal
-          open
-          title="¡Tu avatar está listo!"
-          onClose={() => setAvatarGen({ status: "idle" })}
-        >
-          <div className="grid gap-4">
-            <div className="text-sm font-semibold text-mine-ink/80">
-              Se generó tu avatar con Huawei. Puedes seguir jugando.
-            </div>
-            <img
-              alt="Avatar generado"
-              src={absoluteUploadUrl(avatarGen.avatarImageUrl)}
-              className="mx-auto h-56 w-56 rounded-[28px] border border-mine-sand/60 object-cover shadow-card ring-1 ring-white/30"
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setAvatarGen({ status: "idle" })}
-                className="rounded-2xl border border-mine-sand/60 bg-white/70 px-4 py-2 text-xs font-extrabold text-mine-ink shadow-[0_10px_28px_rgba(11,31,59,0.10)] ring-1 ring-white/35 hover:bg-mine-parchment/60"
-              >
-                Listo
-              </button>
-            </div>
-          </div>
-        </Modal>
       ) : null}
     </header>
   );

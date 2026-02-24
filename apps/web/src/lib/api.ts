@@ -74,7 +74,7 @@ export async function registerUser(params: {
   occupation: string;
   miningPerception: MiningPerception;
   region: string;
-  photoBlob: Blob;
+  photoBlob?: Blob;
 }) {
   const cfg = getCfg();
 
@@ -109,6 +109,12 @@ export async function refreshAvatar(userId: string) {
 }
 
 export async function generateAvatarWithOpenAI(params: { photoBlob: Blob; name: string }) {
+  void params;
+  throw new Error("Generación de avatar desactivada.");
+}
+
+/*
+export async function generateAvatarWithOpenAI(params: { photoBlob: Blob; name: string }) {
   const fd = new FormData();
   fd.set("name", params.name);
   fd.set("photo", params.photoBlob, "photo.jpg");
@@ -122,6 +128,7 @@ export async function generateAvatarWithOpenAI(params: { photoBlob: Blob; name: 
   }
   return { ok: true as const, avatarImageUrl: data.avatarImageUrl };
 }
+*/
 
 export async function fetchUser(userId: string) {
   const user = getUserOrThrow(userId);
