@@ -22,7 +22,10 @@ function normalizeImageMime(input: string | undefined) {
 function extractBase64FromResponsesImageGen(resUnknown: unknown) {
   const res = resUnknown as ResponsesImageGen;
   const out = Array.isArray(res.output) ? res.output : [];
-  const call = out.find((o) => o?.type === "image_generation_call") ?? null;
+  const call =
+    out.find((o) => o?.type === "image_generation_call") ??
+    out.find((o) => o?.type === "image_generation") ??
+    null;
   const result = (call as { result?: unknown } | null)?.result ?? null;
   if (typeof result === "string" && result.length > 100) return result;
   if (typeof result === "object" && result) {
@@ -128,7 +131,9 @@ export async function POST(request: Request) {
     // Preferred path: use Responses + image_generation (better quality/style than DALL·E 2 edits).
     try {
       const refDataUrl = `data:image/png;base64,${pngBuffer.toString("base64")}`;
-      const resGen = await client.responses.create({
+      const createResponse = client.responses.create as unknown as (args: unknown) => Promise<unknown>;
+      const resGen = await createResponse({
+        // Use a text model to orchestrate tool calls; the image tool model is specified below.
         model: "gpt-4.1-mini",
         input: [
           {
@@ -145,7 +150,18 @@ export async function POST(request: Request) {
             ]
           }
         ],
-        tools: [{ type: "image_generation" }]
+        // Cast to unknown to stay compatible with SDK typing across versions.
+        tools: [
+          {
+            type: "image_generation",
+            model: "gpt-image-1",
+            size: "512x512",
+            quality: "high",
+            background: "opaque",
+            output_format: "png"
+          }
+        ] as unknown,
+        tool_choice: { type: "image_generation" } as unknown
       });
 
       const b64 = extractBase64FromResponsesImageGen(resGen);

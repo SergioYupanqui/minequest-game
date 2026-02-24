@@ -158,7 +158,7 @@ export function TopBar() {
         >
           <div className="grid gap-4">
             <div className="text-sm font-semibold text-mine-ink/80">
-              Se generó tu avatar con OpenAI. Puedes seguir jugando.
+              Se generó tu avatar con Huawei. Puedes seguir jugando.
             </div>
             <img
               alt="Avatar generado"
