@@ -122,7 +122,7 @@ function centroidOfGeometry(
 
 export async function GET() {
   const res = await fetch(GEOJSON_URL, {
-    headers: { "user-agent": "minequest-ancash-mvp/1.0" },
+    headers: { "user-agent": "minequest/1.0" },
     cache: "no-store"
   });
 
@@ -141,7 +141,7 @@ export async function GET() {
   });
 
   if (!ancashFeatures.length) {
-    return new Response("No Ancash features found.", {
+    return new Response("No Peru features found.", {
       status: 502,
       headers: { "content-type": "text/plain; charset=utf-8" }
     });

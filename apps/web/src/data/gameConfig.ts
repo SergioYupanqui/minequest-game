@@ -2,8 +2,9 @@ import type { GameConfig } from "@/store/gameStore";
 
 export const GAME_CONFIG: GameConfig = {
   regions: [
+    "Perú",
     "Amazonas",
-    "Áncash",
+    "Ancash",
     "Apurímac",
     "Arequipa",
     "Ayacucho",
@@ -29,11 +30,11 @@ export const GAME_CONFIG: GameConfig = {
     "Ucayali"
   ],
   ancash: {
-    region: "Áncash",
-    canonMinero: "S/ 1,250 millones (referencial, MVP)",
+    region: "Perú",
+    canonMinero: "S/ 1,250 millones (referencial)",
     metalPrincipal: "Cobre y Zinc",
     yearPeak: 2022,
-    empresaDestacada: "Antamina (referencial, MVP)"
+    empresaDestacada: "Antamina (referencial)"
   },
   missions: [
     {
@@ -50,7 +51,7 @@ export const GAME_CONFIG: GameConfig = {
     },
     {
       id: "colegio",
-      name: "Infraestructura educativa COAR Áncash (Cátac)",
+      name: "Infraestructura educativa COAR Perú (Cátac)",
       short: "Explora la infraestructura educativa y toma una foto de evidencia para validar la obra.",
       rewardPoints: 100
     },
@@ -70,7 +71,7 @@ export const GAME_CONFIG: GameConfig = {
   trivia: [
     {
       id: "q1",
-      prompt: "¿Cuál es el principal metal extraído en Áncash (referencial para el MVP)?",
+      prompt: "¿Cuál es el principal metal extraído en Perú (referencial)?",
       options: ["Oro", "Cobre", "Plata", "Hierro"]
     },
     {

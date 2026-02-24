@@ -8,14 +8,6 @@ import { Button, Card, Badge } from "@/components/ui";
 import { generateAvatarWithOpenAI, registerUser } from "@/lib/api";
 import { useGameStore, type MiningPerception, type Sex } from "@/store/gameStore";
 
-function normalizeRegion(input: string) {
-  return input
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-}
-
 async function compressPhotoForAvatar(input: Blob, opts?: { maxDimPx?: number; quality?: number }) {
   const maxDimPx = opts?.maxDimPx ?? 768;
   const quality = opts?.quality ?? 0.78;
@@ -60,20 +52,24 @@ export default function RegisterPage() {
   const [sex, setSex] = useState<Sex>("Masculino");
   const [occupation, setOccupation] = useState("Estudiante");
   const [miningPerception, setMiningPerception] = useState<MiningPerception>("Neutral");
-  const [region, setRegion] = useState("Áncash");
+  const [region, setRegion] = useState("Perú");
   const [photo, setPhoto] = useState<Blob | null>(null);
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const isAncash = useMemo(() => normalizeRegion(region) === "ancash", [region]);
+  const regionOptions = useMemo(() => {
+    const base = config?.regions ?? [];
+    const withPeru = ["Perú", ...base];
+    return Array.from(new Set(withPeru));
+  }, [config?.regions]);
+  const normalizedRegion = useMemo(() => region.trim() || "Perú", [region]);
 
   async function onSubmit() {
     setError(null);
     if (!photo) return setError("Toma o sube una foto para crear tu avatar.");
     if (age === 0) return setError("No se permite edad 0. Ingresa una edad válida.");
     if (age < 5) return setError("La edad mínima para este juego es 5.");
-    if (!isAncash) return setError("Actualmente el juego está disponible solo para la región Ancash.");
 
     setBusy(true);
     try {
@@ -83,7 +79,7 @@ export default function RegisterPage() {
         sex,
         occupation,
         miningPerception,
-        region,
+        region: normalizedRegion,
         photoBlob: photo
       });
       setUser(res.user);
@@ -121,9 +117,6 @@ export default function RegisterPage() {
           <div className="grid gap-1">
             <Badge>Etapa 1 • Registro + Avatar IA (mock)</Badge>
             <h2 className="text-2xl font-black tracking-tight sm:text-3xl">Crea tu perfil</h2>
-            <p className="text-sm font-semibold text-mine-ink/80">
-              Para el MVP solo está habilitada la región <span className="font-semibold">Ancash</span>.
-            </p>
           </div>
           <div className="hud-pill">
             <span className="text-[10px] font-black text-mine-ink/60">PASO</span>
@@ -200,23 +193,14 @@ export default function RegisterPage() {
             </div>
 
             <div className="grid gap-2">
-              <label className="text-sm font-extrabold">Región del Perú</label>
-              <select
-                value={region}
-                onChange={(e) => setRegion(e.target.value)}
-                className="game-select"
-              >
-                {(config?.regions ?? ["Áncash"]).map((r) => (
+              <label className="text-sm font-extrabold">Región</label>
+              <select value={region} onChange={(e) => setRegion(e.target.value)} className="game-select">
+                {regionOptions.map((r) => (
                   <option key={r} value={r}>
                     {r}
                   </option>
                 ))}
               </select>
-              {!isAncash ? (
-                <div className="rounded-2xl border border-mine-amber/30 bg-mine-amber/10 p-3 text-sm font-semibold text-mine-ink">
-                  Actualmente el juego está disponible solo para la región Ancash.
-                </div>
-              ) : null}
             </div>
           </div>
         </Card>
@@ -244,7 +228,7 @@ export default function RegisterPage() {
                 {busy ? "Creando perfil..." : "Continuar"}
               </Button>
               <div className="text-xs font-semibold text-mine-ink/60">
-                El perfil se guarda en este dispositivo (MVP). El avatar se genera al instante y puedes cambiarlo luego.
+                El perfil se guarda en este dispositivo. El avatar se genera en segundo plano y puedes cambiarlo luego.
               </div>
             </div>
           </Card>

@@ -18,7 +18,7 @@ export default function AncashPage() {
 
       <Card>
         <div className="grid gap-2">
-          <Badge>Etapa 3 • Mapa de Áncash + misiones</Badge>
+          <Badge>Etapa 3 • Mapa del Perú + misiones</Badge>
           <h2 className="text-2xl font-black tracking-tight sm:text-3xl">Completa 5 misiones</h2>
           <p className="text-sm font-semibold text-mine-ink/80">
             Haz clic en un punto del mapa, toma una foto y valida el lugar (IA simulada). Cada misión suma{" "}

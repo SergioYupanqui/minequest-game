@@ -27,7 +27,7 @@ export function TopBar() {
 
   function clearLocalSession(userId: string | null) {
     try {
-      localStorage.removeItem("minequest-ancash-mvp");
+      localStorage.removeItem("minequest");
       if (userId) localStorage.removeItem(`minequest_feedback_${userId}`);
       // Remove any leftover feedback keys (from older sessions).
       const toRemove: string[] = [];
@@ -54,7 +54,7 @@ export function TopBar() {
           />
           <div className="leading-tight">
             <div className="text-sm font-extrabold tracking-tight text-mine-ink">MineQuest</div>
-            <div className="text-xs font-semibold text-mine-ink/70">Áncash • MVP</div>
+            <div className="text-xs font-semibold text-mine-ink/70">Perú</div>
           </div>
         </Link>
 

@@ -8,14 +8,6 @@ const TRIVIA_CORRECT_INDEX: Record<string, 0 | 1 | 2 | 3> = {
   q4: 1
 };
 
-function normalizeRegion(input: string) {
-  return input
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-}
-
 function makeId() {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
   return `${Date.now().toString(16)}_${Math.random().toString(16).slice(2)}`;
@@ -85,12 +77,11 @@ export async function registerUser(params: {
   photoBlob: Blob;
 }) {
   const cfg = getCfg();
-  if (normalizeRegion(params.region) !== "ancash") {
-    throw new Error("Actualmente el juego está disponible solo para la región Ancash.");
-  }
 
   const id = makeId();
   const avatarImageUrl = makePlaceholderAvatarDataUrl({ name: params.name, seed: id });
+  const desiredRegion = params.region.trim() || cfg.ancash.region;
+  const region = cfg.regions.includes(desiredRegion) ? desiredRegion : desiredRegion;
   return {
     ok: true as const,
     user: {
@@ -100,7 +91,7 @@ export async function registerUser(params: {
       sex: params.sex,
       occupation: params.occupation,
       miningPerception: params.miningPerception,
-      region: cfg.ancash.region,
+      region,
       originalImageUrl: "",
       avatarImageUrl,
       score: 0,

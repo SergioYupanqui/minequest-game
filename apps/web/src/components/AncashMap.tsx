@@ -29,7 +29,7 @@ const PINS_PCT: Record<MissionPlaceId, PinInfo> = {
     hint: "San Ildefonso (Aija)",
     title: "Local Comunal de San Ildefonso de Llanqui",
     date: "diciembre 2025",
-    location: "Caserío San Ildefonso de Llanqui (provincia Aija, región Áncash).",
+    location: "Caserío San Ildefonso de Llanqui (provincia Aija, región Perú).",
     company: "Compañía Minera Lincuna S.A.",
     description:
       "Construcción y entrega de un local comunal completo con estructura de concreto, acabados arquitectónicos y servicios sanitarios y eléctricos, para uso comunitario. La obra se realizó como parte de acuerdos entre la minera, la municipalidad provincial de Aija y autoridades locales.",
@@ -42,7 +42,7 @@ const PINS_PCT: Record<MissionPlaceId, PinInfo> = {
     hint: "Huarmey",
     title: "Proyecto Integral de Agua Potable y Saneamiento de Huarmey",
     date: "10 de diciembre de 2025",
-    location: "Ciudad de Huarmey (provincia Huarmey, región Áncash).",
+    location: "Ciudad de Huarmey (provincia Huarmey, región Perú).",
     company: "Compañía Minera Antamina (financiamiento mediante Obras por Impuestos).",
     description:
       "Sistema integral de agua potable (24 h/día) y saneamiento, que incluye plantas de tratamiento de agua potable y de aguas residuales, reservorios, cámaras de bombeo y conexiones domiciliarias. Beneficia a miles de habitantes con servicios básicos mejorados y contribuye al cierre de brechas en servicios de agua y desagüe.",
@@ -52,10 +52,10 @@ const PINS_PCT: Record<MissionPlaceId, PinInfo> = {
     xPct: 0.52,
     yPct: 0.6,
     label: "Infraestructura",
-    hint: "COAR Áncash (Cátac)",
-    title: "Infraestructura educativa (COAR Áncash)",
+    hint: "COAR Perú (Cátac)",
+    title: "Infraestructura educativa (COAR Perú)",
     date: "24 de marzo de 2025",
-    location: "Cátac (provincia Recuay, región Áncash).",
+    location: "Cátac (provincia Recuay, región Perú).",
     company: "Compañía Minera Antamina y el Ministerio de Educación (Obras por Impuestos).",
     description:
       "Nueva infraestructura educativa del COAR destinada a estudiantes de alto rendimiento, entregada e inaugurada para su uso por alumnos y docentes.",
@@ -69,7 +69,7 @@ const PINS_PCT: Record<MissionPlaceId, PinInfo> = {
     hint: "Huántar–San Marcos",
     title: "Mejoramiento del Tramo Vial Huántar – San Marcos – PE-14A (Succha)",
     date: "agosto de 2025",
-    location: "Provincias Recuay y Huari, región Áncash.",
+    location: "Provincias Recuay y Huari, región Perú.",
     company: "Compañía Minera Antamina.",
     description:
       "Obra de rehabilitación y mejoramiento de carretera departamental, concluida oficialmente, que mejora la conectividad entre comunidades y centros urbanos.",
@@ -82,7 +82,7 @@ const PINS_PCT: Record<MissionPlaceId, PinInfo> = {
     hint: "Santa Rosa (Cajacay)",
     title: "Centro de Educación Inicial de Santa Rosa de Cajacay",
     date: "15 de octubre de 2021",
-    location: "Distrito Cajacay, provincia Bolognesi, región Áncash.",
+    location: "Distrito Cajacay, provincia Bolognesi, región Perú.",
     company: "Compañía Minera Antamina.",
     description:
       "Construcción e inauguración de infraestructura educativa inicial para niños del caserío Santa Rosa, en coordinación con la municipalidad local.",
@@ -235,7 +235,7 @@ export function AncashMap() {
   return (
     <div className="relative overflow-hidden rounded-3xl border border-mine-sand/60 bg-white/70 p-4 shadow-card backdrop-blur">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="text-sm font-extrabold text-mine-ink">Mapa real de Áncash (interactivo)</div>
+        <div className="text-sm font-extrabold text-mine-ink">Mapa real del Perú (interactivo)</div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => zoomBy(1 / 1.15)}

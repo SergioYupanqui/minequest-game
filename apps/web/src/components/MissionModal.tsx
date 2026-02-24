@@ -86,7 +86,7 @@ export function MissionModal(props: {
         ) : null}
 
         <div className="game-surface border border-mine-sand/60 bg-mine-parchment/35 p-4">
-          <div className="text-sm font-extrabold text-mine-ink">IA simulada (MVP)</div>
+          <div className="text-sm font-extrabold text-mine-ink">IA simulada</div>
           <div className="mt-1 text-sm font-semibold text-mine-ink/80">
             Para simular reconocimiento de imagen, selecciona el lugar que la IA “detecta”.
           </div>

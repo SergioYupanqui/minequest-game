@@ -21,8 +21,15 @@ export default function PeruPage() {
           <Badge>Etapa 2 • Mapa del Perú</Badge>
           <h2 className="text-2xl font-black tracking-tight sm:text-3xl">Explora el país</h2>
           <p className="text-sm font-semibold text-mine-ink/80">
-            Para este MVP, solo se habilita <span className="font-semibold">Áncash</span>.
+            Selecciona un departamento en el mapa para empezar.
           </p>
+          <div className="text-sm font-semibold text-mine-ink/80">
+            O toca{" "}
+            <button type="button" onClick={() => router.push("/ancash")} className="font-black underline">
+              Perú
+            </button>
+            .
+          </div>
         </div>
       </Card>
 
@@ -50,7 +57,7 @@ export default function PeruPage() {
 
           <div className="flex justify-start sm:justify-end">
             <Button type="button" onClick={() => router.push("/ancash")}>
-              Ir a misiones de Áncash
+              Ir a misiones
             </Button>
           </div>
         </div>

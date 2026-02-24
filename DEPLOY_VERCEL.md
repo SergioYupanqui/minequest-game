@@ -14,6 +14,6 @@ Este repo es un monorepo (`pnpm`) con:
 4. Deploy.
 
 Notas:
-- Este MVP guarda el progreso del jugador en **el navegador** (Zustand + `localStorage`).
+- La app guarda el progreso del jugador en **el navegador** (Zustand + `localStorage`).
 - No requiere base de datos ni variables de entorno para funcionar en Vercel.
 

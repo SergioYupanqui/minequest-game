@@ -8,11 +8,29 @@ type ImagesB64Response = {
   data?: Array<{ b64_json?: string; b64?: string }>;
 };
 
+type ResponsesImageGen = {
+  output?: Array<{ type?: string; result?: unknown }>;
+};
+
 function normalizeImageMime(input: string | undefined) {
   const mime = (input ?? "").toLowerCase().trim();
   if (mime === "image/jpg") return "image/jpeg";
   if (mime === "image/jpeg" || mime === "image/png" || mime === "image/webp") return mime;
   return null;
+}
+
+function extractBase64FromResponsesImageGen(resUnknown: unknown) {
+  const res = resUnknown as ResponsesImageGen;
+  const out = Array.isArray(res.output) ? res.output : [];
+  const call = out.find((o) => o?.type === "image_generation_call") ?? null;
+  const result = (call as { result?: unknown } | null)?.result ?? null;
+  if (typeof result === "string" && result.length > 100) return result;
+  if (typeof result === "object" && result) {
+    const any = result as { b64_json?: unknown; b64?: unknown };
+    if (typeof any.b64_json === "string" && any.b64_json.length > 100) return any.b64_json;
+    if (typeof any.b64 === "string" && any.b64.length > 100) return any.b64;
+  }
+  throw new Error("OpenAI no devolvió una imagen (image_generation).");
 }
 
 function extractBase64(resUnknown: unknown) {
@@ -107,6 +125,37 @@ export async function POST(request: Request) {
   } as const;
 
   try {
+    // Preferred path: use Responses + image_generation (better quality/style than DALL·E 2 edits).
+    try {
+      const refDataUrl = `data:image/png;base64,${pngBuffer.toString("base64")}`;
+      const resGen = await client.responses.create({
+        model: "gpt-4.1-mini",
+        input: [
+          {
+            role: "user",
+            content: [
+              {
+                type: "input_text",
+                text:
+                  "Using the reference photo, generate a cute 2D cartoon video game avatar (kid-friendly). " +
+                  "Keep the person recognizable (hair, glasses, face shape), clean outlines, bright colors, soft shading, friendly smile. " +
+                  "Head and shoulders, centered, sticker-like composition. Simple solid background. No text, no watermark."
+              },
+              { type: "input_image", image_url: refDataUrl, detail: "auto" }
+            ]
+          }
+        ],
+        tools: [{ type: "image_generation" }]
+      });
+
+      const b64 = extractBase64FromResponsesImageGen(resGen);
+      const avatarDataUrl = `data:image/png;base64,${b64}`;
+      const displayName = name ? `Avatar de ${name}` : "Avatar";
+      return Response.json({ ok: true, avatarImageUrl: avatarDataUrl, alt: displayName });
+    } catch {
+      // Fallback: DALL·E 2 edits (legacy). Kept for accounts where image_generation tool isn't available.
+    }
+
     const resUnknown: unknown = await imagesApi.edit({ ...requestArgs, image: input, mask });
 
     const b64 = extractBase64(resUnknown);

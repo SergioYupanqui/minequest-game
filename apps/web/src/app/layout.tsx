@@ -11,7 +11,7 @@ const fredoka = Fredoka({
 });
 
 export const metadata: Metadata = {
-  title: "MineQuest Áncash (MVP)",
+  title: "MineQuest Perú",
   description: "Juego educativo interactivo sobre canon minero y participación ciudadana.",
   icons: {
     icon: [{ url: logo.src, type: "image/png" }],

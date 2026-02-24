@@ -289,7 +289,7 @@ export function PeruMap(props: { onSelectAncash: () => void }) {
                       onMouseLeave={() => setHovered((h) => (h?.id === r.id ? null : h))}
                       onClick={() => {
                         if (r.id.toUpperCase() === ancashId) return props.onSelectAncash();
-                        setNotice("Para este MVP solo está habilitado Áncash.");
+                        setNotice("Misiones no disponibles aún para esta región.");
                       }}
                       role={isAncash ? "button" : undefined}
                       tabIndex={isAncash ? 0 : undefined}
@@ -304,7 +304,7 @@ export function PeruMap(props: { onSelectAncash: () => void }) {
                   );
                 })}
 
-                {/* Soft pulse around Ancash */}
+                {/* Soft pulse around highlighted region */}
                 {ancashPathD ? (
                   <motion.path
                     d={ancashPathD}
@@ -321,7 +321,7 @@ export function PeruMap(props: { onSelectAncash: () => void }) {
             </svg>
 
             <div className="pointer-events-none absolute bottom-3 left-3 rounded-2xl bg-white/70 px-3 py-2 text-xs font-semibold text-mine-ink ring-1 ring-mine-sand/60 backdrop-blur">
-              Arrastra para mover • pellizca para zoom • clic/tap en Áncash para continuar
+              Arrastra para mover • pellizca para zoom • toca un departamento para ver misiones
             </div>
           </div>
         </div>
@@ -329,11 +329,15 @@ export function PeruMap(props: { onSelectAncash: () => void }) {
         <div className="rounded-3xl border border-mine-sand/60 bg-mine-parchment/50 p-4">
           <div className="text-sm font-extrabold text-mine-ink">Región resaltada</div>
           <div className="mt-1 text-sm text-mine-ink/80">
-            Haz clic en <span className="font-semibold">Áncash</span> en el mapa.
+            Selecciona un departamento en el mapa o toca{" "}
+            <button type="button" onClick={props.onSelectAncash} className="font-black underline">
+              Perú
+            </button>
+            .
           </div>
           {showTip ? (
             <div className="mt-3 grid gap-2 rounded-2xl bg-white/70 p-3 text-sm text-mine-ink/80">
-              <div className="text-xs font-extrabold text-mine-brown">Áncash • Datos educativos</div>
+              <div className="text-xs font-extrabold text-mine-brown">Datos educativos</div>
               <div>
                 <span className="font-semibold">Canon minero:</span> {ancash?.canonMinero ?? "—"}
               </div>

@@ -76,7 +76,7 @@ export const useGameStore = create<GameState>()(
       reset: () => set({ config: null, user: null, avatarGen: { status: "idle" } })
     }),
     {
-      name: "minequest-ancash-mvp"
+      name: "minequest"
     }
   )
 );

@@ -20,10 +20,10 @@ export default function ResultsPage() {
 
       <Card>
         <div className="grid gap-2">
-          <Badge>Resultados • MVP</Badge>
+          <Badge>Resultados</Badge>
           <h2 className="text-2xl font-black tracking-tight sm:text-3xl">Tu progreso</h2>
           <p className="text-sm font-semibold text-mine-ink/80">
-            Gracias por participar. Este MVP muestra el flujo completo (registro → misiones → trivia → puntaje final).
+            Gracias por participar. Aquí está tu avance (registro → misiones → trivia → puntaje final).
           </p>
         </div>
       </Card>

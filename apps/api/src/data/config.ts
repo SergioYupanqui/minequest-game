@@ -28,10 +28,10 @@ export const REGIONS = [
 
 export const ANCASH_INFO = {
   region: "Áncash",
-  canonMinero: "S/ 1,250 millones (referencial, MVP)",
+  canonMinero: "S/ 1,250 millones (referencial)",
   metalPrincipal: "Cobre y Zinc",
   yearPeak: 2022,
-  empresaDestacada: "Antamina (referencial, MVP)"
+  empresaDestacada: "Antamina (referencial)"
 } as const;
 
 export type MissionPlaceId =

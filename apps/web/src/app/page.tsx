@@ -7,12 +7,12 @@ export default function HomePage() {
         <div className="grid gap-5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge>Modo aventura • educación • participación</Badge>
-            <span className="hud-pill border-brand-200/40 bg-brand-100/45 text-mine-brown">Recompensas (MVP)</span>
+            <span className="hud-pill border-brand-200/40 bg-brand-100/45 text-mine-brown">Recompensas</span>
           </div>
 
           <div className="grid gap-3">
             <h1 className="text-balance text-3xl font-black tracking-tight sm:text-5xl">
-              Explora el Perú, desbloquea Áncash y gana puntos aprendiendo.
+              Explora el Perú y gana puntos aprendiendo.
             </h1>
             <p className="max-w-2xl text-pretty text-sm font-semibold text-mine-ink/80 sm:text-base">
               Crea tu avatar con IA, completa misiones en el mapa y responde trivia sobre canon minero e

@@ -6,7 +6,7 @@ export async function GET() {
   const res = await fetch(SVG_URL, {
     headers: {
       // Some hosts require a UA; harmless if ignored.
-      "user-agent": "minequest-ancash-mvp/1.0"
+      "user-agent": "minequest/1.0"
     },
     // Revalidate cached response periodically.
     next: { revalidate: 60 * 60 * 24 }
